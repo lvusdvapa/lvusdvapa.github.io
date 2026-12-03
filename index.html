@@ -54,7 +54,7 @@ layout: null
         </div>
         <div class="pc-artsright" data-anchor="news">
           <h2 class="pc-colh" data-t="hub.news.title"></h2>
-          <div class="pc-news">{% assign stories = site.arts_news | where_exp: 'item', 'item.story_id' | sort: 'approved_at' | reverse %}{% for story in stories limit:3 %}{% include news-card.html %}{% endfor %}</div>
+          <div class="pc-news"></div>
           <a class="pc-newsmore" href="arts-news.html">View all arts news &rarr;</a>
         </div>
       </div>
@@ -2673,5 +2673,5 @@ plan: {
   },14000);
 })();
 </script>
-<script type="module" src="news-tools/approved-feed.js"></script></body>
+<script type="module" src="news-tools/approved-feed.js?v=2"></script></body>
 </html>

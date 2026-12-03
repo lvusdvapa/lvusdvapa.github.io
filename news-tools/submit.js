@@ -1,4 +1,5 @@
 import {schools, setupSchool} from './schools.js?v=2';
+import {checkedPreview} from './wording.js';
 const get = id => document.getElementById(id);
 setupSchool(get('school'), get('logo'));
 const notes = get('story');
@@ -20,11 +21,11 @@ function clearPreview() {
 }
 
 function showResult(text) {
-  const suggestion = text.trim();
+  const {text:suggestion, limited} = checkedPreview(notes.value, text);
   if (!suggestion) { showFailure(); return; }
   get('suggestion').value = suggestion;
   get('result').hidden = false;
-  get('feedback').textContent = 'Check the facts and edit the preview. Choose “Use this wording” to put it in your story.';
+  get('feedback').textContent = limited ? 'Light edit of your original. The AI rewrite changed details, so it was discarded.' : 'Check the facts and edit the preview. Choose “Use this wording” to put it in your story.';
 }
 
 function showFailure(reason) {
@@ -45,7 +46,7 @@ async function preview() {
       const local = await Rewriter.create({outputLanguage:'en', format:'plain-text'});
       if (current !== generation) { local.destroy(); return; }
       session = local;
-      const text = await local.rewrite(source, {context:'Write a clear school arts announcement for families. Preserve the supplied facts. Do not add names, dates, quotes, or awards.'});
+      const text = await local.rewrite(source, {context:'Copyedit only. Keep the writer’s point of view and every time, date, name, program, event and outcome. Do not add opinions or generalize.'});
       if (current === generation) { local.destroy(); session = undefined; showResult(text); }
       return;
     } catch {
@@ -54,7 +55,7 @@ async function preview() {
     }
   }
   try {
-    worker = new Worker(new URL('./preview-worker.js?v=4', import.meta.url), {type:'module'});
+    worker = new Worker(new URL('./preview-worker.js?v=5', import.meta.url), {type:'module'});
     worker.onmessage = ({data}) => {
       if (current !== generation) return;
       if (data.status) { get('feedback').textContent = data.status; return; }

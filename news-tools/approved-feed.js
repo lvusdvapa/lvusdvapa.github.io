@@ -38,16 +38,25 @@ async function photos(key,box) {
     const retry=element('button','','Load story photos');retry.onclick=()=>{retry.remove();photos(key,box);};box.append(retry);
   }
 }
-function makeCard([key,,school,logo,title,teaser]) {
+function makeCard([key,,school,logo,title,teaser,,,cardTitle]) {
   const card=element('a','pc-newsitem');card.href='arts-news.html#'+key;
   const thumb=element('span','pc-newsthumb');thumb.style.backgroundImage="url('assets/news/"+logo+".webp')";
-  const body=element('span','pc-newsbody');body.append(element('span','pc-newsdate',school),element('span','pc-newstitle',title),element('span','pc-newsblurb',teaser));card.append(thumb,body);return card;
+  const body=element('span','pc-newsbody');body.append(element('span','pc-newsdate',school),element('span','pc-newstitle',cardTitle||title),element('span','pc-newsblurb',teaser));card.append(thumb,body);return card;
 }
-function makeStory([key,,school,logo,title,,body,count]) {
+function makeStory([key,,school,logo,title,,body,count,,formatted]) {
   const article=element('article');article.id=key;
   const heading=element('h2','',title);heading.id=key+'-title';article.setAttribute('aria-labelledby',heading.id);
   const mark=element('div','school'),img=new Image(64,64);img.alt='';img.src='assets/news/'+logo+'.webp';mark.append(img,school);article.append(mark,heading);
-  for(const part of body.split(/\n\s*\n/))article.append(element('p','',part));
+  if(formatted){
+    const parsed=new DOMParser().parseFromString(formatted,'text/html');
+    function copy(node){
+      if(node.nodeType===3)return document.createTextNode(node.textContent);
+      const dest=['P','H3','EM'].includes(node.nodeName)?document.createElement(node.nodeName.toLowerCase()):document.createDocumentFragment();
+      for(const child of node.childNodes)dest.append(copy(child));
+      return dest;
+    }
+    article.append(copy(parsed.body));
+  } else for(const part of body.split(/\n\s*\n/))article.append(element('p','',part));
   if(Number(count)>0){
     const box=element('div','news-photos');article.append(box);
     if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)){observer.disconnect();photos(key,box);}},{rootMargin:'450px'});observer.observe(box);}
@@ -58,15 +67,15 @@ function makeStory([key,,school,logo,title,,body,count]) {
 async function refresh(){
   const cards=document.querySelector('.pc-artsright .pc-news'), nav=document.querySelector('nav[aria-label="Jump to a story"]');
   if(!cards&&!nav)return;
-  const rows=(await readApproved('Published','select A,B,C,D,E,F,G,H'))
-    .filter(row=>/^news-[a-f0-9]{32}$/.test(row[0])&&/^[a-z-]+$/.test(row[3]))
+  const rows=(await readApproved('Published','select A,B,C,D,E,F,G,H,I,J'))
+    .filter(row=>/^(?:news-[a-f0-9]{32}|discover-the-stage|calabasas-arts|wright-all-state)$/.test(row[0])&&/^[a-z-]+$/.test(row[3]))
     .sort((a,b)=>b[1].localeCompare(a[1]));
   if(cards&&rows.length){
-    const all=[...rows.slice(0,3).map(makeCard),...cards.children];cards.replaceChildren(...all.slice(0,3));
+    cards.replaceChildren(...rows.slice(0,3).map(makeCard));
   }
   if(nav&&rows.length){
     const links=document.createDocumentFragment(), articles=document.createDocumentFragment();
-    for(const row of rows){const a=element('a','',row[4]);a.href='#'+row[0];links.append(a);articles.append(makeStory(row));}
+    for(const row of rows){const a=element('a','',row[8]||row[4]);a.href='#'+row[0];links.append(a);articles.append(makeStory(row));}
     nav.prepend(links);nav.after(articles);
     if(rows.some(r=>'#'+r[0]===location.hash))document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }

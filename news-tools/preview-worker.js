@@ -17,7 +17,7 @@ self.onmessage = async ({data: draft}) => {
       const pieces = [];
       for (let start = 0; start < ids.length; start += 380) {
         const part = edit.tokenizer.decode(ids.slice(start,start+380), {skip_special_tokens:true});
-        const prompt = 'Rewrite this school arts news for families in clear, complete sentences. Keep the facts and details: '+part;
+        const prompt = 'Copyedit this text. Keep all names, dates, times, events and results. Do not add opinions: '+part;
         const [output] = await edit(prompt,{max_new_tokens:440,do_sample:false,repetition_penalty:1.15});
         if (!output.generated_text.trim()) throw Error('Empty preview');
         pieces.push(output.generated_text.trim());
