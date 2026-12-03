@@ -1,0 +1,8 @@
+<article id="{{ story.story_id | escape }}" aria-labelledby="{{ story.story_id | escape }}-title">
+  <div class="school"><img src="assets/news/{{ story.logo | escape }}.webp" alt="" width="64" height="64">{{ story.school | escape }}</div>
+  <h2 id="{{ story.story_id | escape }}-title">{{ story.headline | escape }}</h2>
+  {% if story.legacy_content %}{{ story.legacy_content }}{% endif %}
+  {% for paragraph in story.paragraphs %}<p>{{ paragraph | escape }}</p>{% endfor %}
+  {% if story.photo_count > 0 %}<div class="news-photos" data-media="{{ story.url | relative_url | escape }}"></div>{% endif %}
+  <a href="#top">All arts news ↑</a>
+</article>

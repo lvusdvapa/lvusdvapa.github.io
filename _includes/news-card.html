@@ -1,0 +1,6 @@
+<a class="pc-newsitem" href="arts-news.html#{{ story.story_id | escape }}">
+  <span class="pc-newsthumb" style="background-image:url('assets/news/{{ story.logo | escape }}.webp')"></span>
+  <span class="pc-newsbody"><span class="pc-newsdate">{{ story.school | escape }}</span>
+  <span class="pc-newstitle">{{ story.card_title | default: story.headline | escape }}</span>
+  <span class="pc-newsblurb">{{ story.teaser | escape }}</span></span>
+</a>

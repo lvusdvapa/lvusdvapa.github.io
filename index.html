@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -51,7 +54,7 @@
         </div>
         <div class="pc-artsright" data-anchor="news">
           <h2 class="pc-colh" data-t="hub.news.title"></h2>
-          <div class="pc-news" data-news="hub.news.items"></div>
+          <div class="pc-news">{% assign stories = site.arts_news | where_exp: 'item', 'item.story_id' | sort: 'approved_at' | reverse %}{% for story in stories limit:3 %}{% include news-card.html %}{% endfor %}</div>
           <a class="pc-newsmore" href="arts-news.html">View all arts news &rarr;</a>
         </div>
       </div>
@@ -528,6 +531,8 @@
         <h1>Tools for our arts educators.</h1>
         <p class="pc-staff-lede">Quick access to the tools supporting arts programs across LVUSD.</p>
         <div class="pc-staff-directory">
+          <article class="pc-staff-card"><div class="pc-staff-card-body"><span class="pc-staff-tag">ARTS NEWS</span><h2>Submit an arts story</h2><p>Share school arts news and photos with the VAPA coordinator for review.</p></div>
+          <div class="pc-staff-card-footer"><div class="pc-staff-actions"><a class="pc-gallery-primary" href="submit-arts-news.html">Submit a story</a><a class="pc-staff-alt" href="review-arts-news.html">Coordinator review</a></div></div></article>
           <article class="pc-staff-card">
             <div class="pc-staff-card-body">
               <span class="pc-staff-tag">VISUAL ARTS</span>
@@ -1476,30 +1481,7 @@
         ]
       },
       news: {
-        title: "Arts News &amp; Highlights",
-        items: [
-  {
-    "date": "Agoura High School",
-    "title": "Agoura High Musicians Welcome Fourth Graders to the PAEC",
-    "blurb": "Fourth graders from five elementary schools heard Agoura High musicians perform live.",
-    "url": "arts-news.html#discover-the-stage",
-    "img": "assets/news/agoura.webp"
-  },
-  {
-    "date": "Calabasas High School",
-    "title": "CHS Theater Takes Second at DTASC, A Cappella Earns National Festival Invitation",
-    "blurb": "Calabasas High celebrates honors in theater and vocal music.",
-    "url": "arts-news.html#calabasas-arts",
-    "img": "assets/news/calabasas.webp"
-  },
-  {
-    "date": "A.E. Wright Middle School",
-    "title": "Four A.E. Wright Singers Earn All-State Honors",
-    "blurb": "Four Advanced Choir students will represent A.E. Wright in Sacramento this January.",
-    "url": "arts-news.html#wright-all-state",
-    "img": "assets/news/wright.webp"
-  }
-]
+        title: "Arts News &amp; Highlights"
       },
 stages: {
         kicker:  "Two houses, one standard",
@@ -2180,23 +2162,6 @@ plan: {
       }).join("");
       el.innerHTML = (o.heading ? '<div class="pc-head"><div><div class="pc-kicker">' + (o.kicker||"") + '</div><h2>' + o.heading + '</h2>' + (o.text ? '<p>' + o.text + '</p>' : '') + '</div></div>' : '') +
                      '<div class="pc-pwtrack">' + steps + '</div>';
-    });
-    each(root.querySelectorAll("[data-news]"), function(el){
-      var arr = get(el.getAttribute("data-news")) || [];
-      if(!arr.length){ el.innerHTML = '<div class="pc-news-empty">Check back soon for news and highlights.</div>'; return; }
-      el.innerHTML = arr.map(function(n, i){
-        var open  = n.url ? '<a class="pc-newsitem" href="' + n.url + '">' : '<div class="pc-newsitem">';
-        var close = n.url ? "</a>" : "</div>";
-        var thumb = n.img
-          ? '<span class="pc-newsthumb" style="background-image:url(\'' + n.img + '\')"></span>'
-          : '<span class="pc-newsthumb pc-newsthumb-ph pc-ph' + ((i % 3) + 1) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5L5 20"/></svg></span>';
-        return open + thumb +
-          '<span class="pc-newsbody">' +
-          (n.date ? '<span class="pc-newsdate">' + n.date + '</span>' : '') +
-          '<span class="pc-newstitle">' + n.title + '</span>' +
-          (n.blurb ? '<span class="pc-newsblurb">' + n.blurb + '</span>' : '') +
-          '</span>' + close;
-      }).join("");
     });
     each(root.querySelectorAll("[data-dgroups]"), function(el){
       var arr = get(el.getAttribute("data-dgroups")) || [];
