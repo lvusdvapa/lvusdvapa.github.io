@@ -13,7 +13,7 @@ self.onmessage = async ({data: draft}) => {
     for (const paragraph of draft.split(/\n\s*\n/)) {
       if (!paragraph.trim()) continue;
       // Work within the model's input window without dropping the end of long drafts.
-      const ids = edit.tokenizer.encode(paragraph, {add_special_tokens:false});
+      const ids = edit.tokenizer.encode(paragraph, null, {add_special_tokens:false});
       const pieces = [];
       for (let start = 0; start < ids.length; start += 380) {
         const part = edit.tokenizer.decode(ids.slice(start,start+380), {skip_special_tokens:true});

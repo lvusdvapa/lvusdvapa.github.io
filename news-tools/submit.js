@@ -54,7 +54,7 @@ async function preview() {
     }
   }
   try {
-    worker = new Worker(new URL('./preview-worker.js?v=3', import.meta.url), {type:'module'});
+    worker = new Worker(new URL('./preview-worker.js?v=4', import.meta.url), {type:'module'});
     worker.onmessage = ({data}) => {
       if (current !== generation) return;
       if (data.status) { get('feedback').textContent = data.status; return; }
