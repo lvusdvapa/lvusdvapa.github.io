@@ -1,0 +1,75 @@
+// This workbook contains only publication copies. The staff app reads the private intake separately.
+const feedId = '10Nz38doUkalwJ4E6QR89Hz-wkArqjM2hyVulugxPkiE';
+let requestNumber = 0;
+function readApproved(sheet, query) {
+  return new Promise((resolve, reject) => {
+    const callback = 'lvusdApprovedNews' + (++requestNumber);
+    const url = new URL('https://docs.google.com/spreadsheets/d/' + feedId + '/gviz/tq');
+    url.search = new URLSearchParams({sheet,headers:'1',tq:query,tqx:'out:json;responseHandler:'+callback}).toString();
+    const tag = document.createElement('script');
+    function finish() { clearTimeout(timer); tag.remove(); delete window[callback]; }
+    const timer = setTimeout(() => { finish(); reject(Error('Feed timed out')); },20000);
+    window[callback] = result => {
+      finish();
+      if (result.status !== 'ok' || !result.table) { reject(Error('Feed unavailable')); return; }
+      resolve(result.table.rows.map(row => row.c.map(cell => cell ? String(cell.f ?? cell.v ?? '') : '')));
+    };
+    tag.onerror = () => {finish();reject(Error('Feed unavailable'));};
+    tag.src=url.href; document.head.append(tag);
+  });
+}
+function element(tag, cls, text) {
+  const el=document.createElement(tag); if(cls)el.className=cls;if(text)el.textContent=text;return el;
+}
+async function photos(key,box) {
+  try {
+    const rows=await readApproved('Photos',"select B,C,D,E where A = '"+key+"'");
+    const groups=new Map();
+    for(const [index,part,chunk,caption] of rows) {
+      if(!groups.has(index))groups.set(index,{chunks:[],caption:''});
+      const group=groups.get(index);group.chunks[Number(part)]=chunk.slice(1);if(caption)group.caption=caption;
+    }
+    for(const group of groups.values()){
+      const fig=element('figure'),img=new Image();img.alt=group.caption;
+      img.src='data:image/jpeg;base64,'+group.chunks.join('');
+      fig.append(img,element('figcaption','',group.caption));box.append(fig);
+    }
+  } catch {
+    const retry=element('button','','Load story photos');retry.onclick=()=>{retry.remove();photos(key,box);};box.append(retry);
+  }
+}
+function makeCard([key,,school,logo,title,teaser]) {
+  const card=element('a','pc-newsitem');card.href='arts-news.html#'+key;
+  const thumb=element('span','pc-newsthumb');thumb.style.backgroundImage="url('assets/news/"+logo+".webp')";
+  const body=element('span','pc-newsbody');body.append(element('span','pc-newsdate',school),element('span','pc-newstitle',title),element('span','pc-newsblurb',teaser));card.append(thumb,body);return card;
+}
+function makeStory([key,,school,logo,title,,body,count]) {
+  const article=element('article');article.id=key;
+  const heading=element('h2','',title);heading.id=key+'-title';article.setAttribute('aria-labelledby',heading.id);
+  const mark=element('div','school'),img=new Image(64,64);img.alt='';img.src='assets/news/'+logo+'.webp';mark.append(img,school);article.append(mark,heading);
+  for(const part of body.split(/\n\s*\n/))article.append(element('p','',part));
+  if(Number(count)>0){
+    const box=element('div','news-photos');article.append(box);
+    if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)){observer.disconnect();photos(key,box);}},{rootMargin:'450px'});observer.observe(box);}
+    else photos(key,box);
+  }
+  const top=element('a','','All arts news ↑');top.href='#top';article.append(top);return article;
+}
+async function refresh(){
+  const cards=document.querySelector('.pc-artsright .pc-news'), nav=document.querySelector('nav[aria-label="Jump to a story"]');
+  if(!cards&&!nav)return;
+  const rows=(await readApproved('Published','select A,B,C,D,E,F,G,H'))
+    .filter(row=>/^news-[a-f0-9]{32}$/.test(row[0])&&/^[a-z-]+$/.test(row[3]))
+    .sort((a,b)=>b[1].localeCompare(a[1]));
+  if(cards&&rows.length){
+    const all=[...rows.slice(0,3).map(makeCard),...cards.children];cards.replaceChildren(...all.slice(0,3));
+  }
+  if(nav&&rows.length){
+    const links=document.createDocumentFragment(), articles=document.createDocumentFragment();
+    for(const row of rows){const a=element('a','',row[4]);a.href='#'+row[0];links.append(a);articles.append(makeStory(row));}
+    nav.prepend(links);nav.after(articles);
+    if(rows.some(r=>'#'+r[0]===location.hash))document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+  (cards||nav).dataset.approvedFeed='ready';
+}
+refresh().catch(()=>{const nav=document.querySelector('nav[aria-label="Jump to a story"]');if(nav){const retry=element('button','','Reload recent stories');retry.onclick=()=>location.reload();nav.after(retry);}});

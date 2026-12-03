@@ -12,4 +12,4 @@ layout: null
 <main><p><a href="submit-arts-news.html">Submit an arts story</a></p>{% assign stories = site.arts_news | where_exp: 'item', 'item.story_id' | sort: 'approved_at' | reverse %}
 <nav aria-label="Jump to a story">{% for story in stories %}<a href="#{{ story.story_id | escape }}">{{ story.card_title | default: story.headline | escape }}</a>{% endfor %}</nav>
 {% for story in stories %}{% include news-story.html %}{% endfor %}
-</main><script defer src="news-tools/photos.js"></script></body></html>
+</main><script defer src="news-tools/photos.js"></script><script type="module" src="news-tools/approved-feed.js"></script></body></html>
