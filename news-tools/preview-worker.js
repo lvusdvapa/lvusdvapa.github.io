@@ -25,5 +25,5 @@ self.onmessage = async ({data: draft}) => {
       paragraphs.push(pieces.join(' '));
     }
     self.postMessage({text:paragraphs.join('\n\n')});
-  } catch { self.postMessage({error:true}); }
+  } catch (error) { self.postMessage({error:String(error.message || 'Model unavailable')}); }
 };

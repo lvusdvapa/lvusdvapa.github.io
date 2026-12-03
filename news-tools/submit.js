@@ -27,8 +27,9 @@ function showResult(text) {
   get('feedback').textContent = 'Check the facts and edit the preview. Choose “Use this wording” to put it in your story.';
 }
 
-function showFailure() {
+function showFailure(reason) {
   get('feedback').textContent = 'The AI preview could not load on this device. Retry when connected, or continue with your own draft.';
+  if (reason) get('feedback').textContent += ' Details: ' + reason;
   get('retry').hidden = false;
 }
 
@@ -53,14 +54,14 @@ async function preview() {
     }
   }
   try {
-    worker = new Worker(new URL('./preview-worker.js', import.meta.url), {type:'module'});
+    worker = new Worker(new URL('./preview-worker.js?v=3', import.meta.url), {type:'module'});
     worker.onmessage = ({data}) => {
       if (current !== generation) return;
       if (data.status) { get('feedback').textContent = data.status; return; }
       worker.terminate(); worker = undefined;
-      if (data.error) showFailure(); else showResult(data.text);
+      if (data.error) showFailure(data.error); else showResult(data.text);
     };
-    worker.onerror = () => { if (current === generation) { worker?.terminate(); worker = undefined; showFailure(); } };
+    worker.onerror = event => { if (current === generation) { worker?.terminate(); worker = undefined; showFailure(event.message); } };
     worker.postMessage(source);
   } catch { showFailure(); }
 }
