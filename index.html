@@ -52,6 +52,7 @@
         <div class="pc-artsright" data-anchor="news">
           <h2 class="pc-colh" data-t="hub.news.title"></h2>
           <div class="pc-news" data-news="hub.news.items"></div>
+          <a class="pc-newsmore" href="arts-news.html">View all arts news &rarr;</a>
         </div>
       </div>
     </div>
@@ -1224,6 +1225,8 @@
 #paecs-app .pc-agoura .pc-hero-facility,
 #paecs-app .pc-cal .pc-hero-facility{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:center;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18)}
 @media(max-width:760px){#paecs-app .pc-agoura .pc-hero-facility,#paecs-app .pc-cal .pc-hero-facility{margin-top:.5rem}}
+#paecs-app .pc-newsthumb:not(.pc-newsthumb-ph){background-color:white !important;background-size:contain !important;align-self:center !important;height:62px !important}
+#paecs-app .pc-newsitem:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <script>
 (function(){
@@ -1475,10 +1478,28 @@
       news: {
         title: "Arts News &amp; Highlights",
         items: [
-          { date: "", title: "Add your first highlight here", blurb: "Edit the news list in settings &mdash; each item can link to a story or gallery. Add an image URL for the thumbnail.", url: "", img: "" },
-          { date: "", title: "Spring musicals announced", blurb: "Placeholder &mdash; replace with a real story.", url: "", img: "" },
-          { date: "", title: "Student artwork on display", blurb: "Placeholder &mdash; replace with a real story.", url: "", img: "" }
-        ]
+  {
+    "date": "Agoura High School",
+    "title": "Agoura High Musicians Welcome Fourth Graders to the PAEC",
+    "blurb": "Fourth graders from five elementary schools heard Agoura High musicians perform live.",
+    "url": "arts-news.html#discover-the-stage",
+    "img": "assets/news/agoura.webp"
+  },
+  {
+    "date": "Calabasas High School",
+    "title": "CHS Theater Takes Second at DTASC, A Cappella Earns National Festival Invitation",
+    "blurb": "Calabasas High celebrates honors in theater and vocal music.",
+    "url": "arts-news.html#calabasas-arts",
+    "img": "assets/news/calabasas.webp"
+  },
+  {
+    "date": "A.E. Wright Middle School",
+    "title": "Four A.E. Wright Singers Earn All-State Honors",
+    "blurb": "Four Advanced Choir students will represent A.E. Wright in Sacramento this January.",
+    "url": "arts-news.html#wright-all-state",
+    "img": "assets/news/wright.webp"
+  }
+]
       },
 stages: {
         kicker:  "Two houses, one standard",
@@ -2164,7 +2185,7 @@ plan: {
       var arr = get(el.getAttribute("data-news")) || [];
       if(!arr.length){ el.innerHTML = '<div class="pc-news-empty">Check back soon for news and highlights.</div>'; return; }
       el.innerHTML = arr.map(function(n, i){
-        var open  = n.url ? '<a class="pc-newsitem" href="' + n.url + '" target="_blank" rel="noopener">' : '<div class="pc-newsitem">';
+        var open  = n.url ? '<a class="pc-newsitem" href="' + n.url + '">' : '<div class="pc-newsitem">';
         var close = n.url ? "</a>" : "</div>";
         var thumb = n.img
           ? '<span class="pc-newsthumb" style="background-image:url(\'' + n.img + '\')"></span>'
