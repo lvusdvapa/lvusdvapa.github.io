@@ -17,7 +17,7 @@ get('review').addEventListener('input', event => {
 });
 get('import').onclick = () => {
   const value = get('original').value.trim().replaceAll('\r\n','\n');
-  const fields = /^School: ([^\n]+)\n\nDirector: [^\n]*\n\nHeadline: ([^\n]*)\n\nStory:\n([\s\S]+?)\n\nPhoto captions and credits:\n?([\s\S]*)$/.exec(value);
+  const fields = /^School: ([^\n]+)\n\n(?:Director|Director \/ Teacher): [^\n]*\n\nHeadline: ([^\n]*)\n\nStory:\n([\s\S]+?)\n\nPhoto captions and credits:\n?([\s\S]*)$/.exec(value);
   const slug = fields && Object.keys(schools).find(key => schools[key] === fields[1]);
   if (!slug) { get('import-status').textContent = 'Paste the complete story response, starting with School, or fill the editor manually.'; return; }
   invalidate(); get('review').reset(); previews.forEach(URL.revokeObjectURL); previews=[]; get('images').replaceChildren(); storyId=approvalTime=undefined;
