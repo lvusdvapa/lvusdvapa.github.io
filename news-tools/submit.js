@@ -1,5 +1,5 @@
 import {schools, setupSchool} from './schools.js?v=2';
-import {checkedPreview} from './wording.js';
+import {checkedPreview} from './wording.js?v=6';
 const get = id => document.getElementById(id);
 setupSchool(get('school'), get('logo'));
 const notes = get('story');
@@ -20,17 +20,20 @@ function clearPreview() {
   get('suggestion').value = '';
 }
 
-function showResult(text) {
-  const {text:suggestion, limited} = checkedPreview(notes.value, text);
-  if (!suggestion) { showFailure(); return; }
+function showResult(text, offline = false) {
+  const {text:suggestion} = checkedPreview(notes.value, text);
+  if (!suggestion) return;
   get('suggestion').value = suggestion;
   get('result').hidden = false;
-  get('feedback').textContent = limited ? 'Light edit of your original. The AI rewrite changed details, so it was discarded.' : 'Check the facts and edit the preview. Choose “Use this wording” to put it in your story.';
+  get('feedback').textContent = offline
+    ? 'The AI model is unavailable. This preview uses local copyediting rules.'
+    : suggestion === notes.value.trim()
+      ? 'Your draft already reads clearly. You can edit it here or keep the original.'
+      : 'Review the wording, then choose “Use this wording” if you prefer it.';
 }
 
-function showFailure(reason) {
-  get('feedback').textContent = 'The AI preview could not load on this device. Retry when connected, or continue with your own draft.';
-  if (reason) get('feedback').textContent += ' Details: ' + reason;
+function showFailure() {
+  showResult('', true);
   get('retry').hidden = false;
 }
 
@@ -46,7 +49,7 @@ async function preview() {
       const local = await Rewriter.create({outputLanguage:'en', format:'plain-text'});
       if (current !== generation) { local.destroy(); return; }
       session = local;
-      const text = await local.rewrite(source, {context:'Copyedit only. Keep the writer’s point of view and every time, date, name, program, event and outcome. Do not add opinions or generalize.'});
+      const text = await local.rewrite(source, {context:'Act as a copy editor. Return the same story with smoother sentence structure, clearer verbs, and fewer filler words. Preserve the voice, names, dates, times, program, award, and outcome. Keep paragraphs and sentence order. Do not summarize, add praise, or invent context.'});
       if (current === generation) { local.destroy(); session = undefined; showResult(text); }
       return;
     } catch {
@@ -55,7 +58,7 @@ async function preview() {
     }
   }
   try {
-    worker = new Worker(new URL('./preview-worker.js?v=5', import.meta.url), {type:'module'});
+    worker = new Worker(new URL('./preview-worker.js?v=6', import.meta.url), {type:'module'});
     worker.onmessage = ({data}) => {
       if (current !== generation) return;
       if (data.status) { get('feedback').textContent = data.status; return; }
