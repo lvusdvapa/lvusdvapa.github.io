@@ -85,7 +85,8 @@ async function refresh(){
     const requested=new URLSearchParams(location.search).get('story') || location.hash.slice(1);
     const selected=rows.find(row=>row[0]===requested);
     const articles=document.createDocumentFragment();
-    for(const row of selected ? [selected] : rows) articles.append(makeStory(row));
+    const orderedRows=selected ? [selected,...rows.filter(row=>row!==selected)] : rows;
+    for(const row of orderedRows) articles.append(makeStory(row));
     nav.after(articles);
     if(selected){
       if(!new URLSearchParams(location.search).has('story')) history.replaceState(null,'',storyUrl(selected[0]));
