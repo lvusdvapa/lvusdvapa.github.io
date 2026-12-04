@@ -38,8 +38,11 @@ async function photos(key,box) {
     const retry=element('button','','Load story photos');retry.onclick=()=>{retry.remove();photos(key,box);};box.append(retry);
   }
 }
+function storyUrl(key) {
+  return 'arts-news.html?story=' + encodeURIComponent(key);
+}
 function makeCard([key,,school,logo,title,teaser,,,cardTitle]) {
-  const card=element('a','pc-newsitem');card.href='arts-news.html#'+key;
+  const card=element('a','pc-newsitem');card.href=storyUrl(key);
   const thumb=element('span','pc-newsthumb');thumb.style.backgroundImage="url('assets/news/"+logo+".webp')";
   const body=element('span','pc-newsbody');body.append(element('span','pc-newsdate',school),element('span','pc-newstitle',cardTitle||title),element('span','pc-newsblurb',teaser));card.append(thumb,body);return card;
 }
@@ -62,7 +65,7 @@ function makeStory([key,,school,logo,title,,body,count,,formatted]) {
     if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)){observer.disconnect();photos(key,box);}},{rootMargin:'450px'});observer.observe(box);}
     else photos(key,box);
   }
-  const top=element('a','','All arts news ↑');top.href='#top';article.append(top);return article;
+  const top=element('a','','All arts news ↑');top.href='arts-news.html#top';article.append(top);return article;
 }
 async function refresh(){
   const cards=document.querySelector('.pc-artsright .pc-news'), nav=document.querySelector('nav[aria-label="Jump to a story"]');
@@ -74,10 +77,20 @@ async function refresh(){
     cards.replaceChildren(...rows.slice(0,3).map(makeCard));
   }
   if(nav&&rows.length){
-    const links=document.createDocumentFragment(), articles=document.createDocumentFragment();
-    for(const row of rows){const a=element('a','',row[8]||row[4]);a.href='#'+row[0];links.append(a);articles.append(makeStory(row));}
-    nav.prepend(links);nav.after(articles);
-    if(rows.some(r=>'#'+r[0]===location.hash))document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    for(const row of rows){
+      const link=element('a','',row[8]||row[4]);
+      link.href=storyUrl(row[0]);
+      nav.append(link);
+    }
+    const requested=new URLSearchParams(location.search).get('story') || location.hash.slice(1);
+    const selected=rows.find(row=>row[0]===requested);
+    const articles=document.createDocumentFragment();
+    for(const row of selected ? [selected] : rows) articles.append(makeStory(row));
+    nav.after(articles);
+    if(selected){
+      document.title=selected[4]+' | LVUSD Arts News';
+      document.getElementById(selected[0]).scrollIntoView();
+    }
   }
   (cards||nav).dataset.approvedFeed='ready';
 }
