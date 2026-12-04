@@ -88,6 +88,7 @@ async function refresh(){
     for(const row of selected ? [selected] : rows) articles.append(makeStory(row));
     nav.after(articles);
     if(selected){
+      if(!new URLSearchParams(location.search).has('story')) history.replaceState(null,'',storyUrl(selected[0]));
       document.title=selected[4]+' | LVUSD Arts News';
       document.getElementById(selected[0]).scrollIntoView();
     }
