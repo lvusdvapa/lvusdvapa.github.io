@@ -9,7 +9,15 @@ layout: null
 *{box-sizing:border-box}body{margin:0;background:#f6f1e6;color:#172c33;font:1.05rem/1.65 system-ui,sans-serif}header{background:#102b33;color:#fff;padding:2.5rem max(5vw,calc((100vw - 48rem)/2));border-bottom:4px solid #e3a21a}header a{color:#ffe1a1}h1,h2,h3{font-family:Georgia,serif;line-height:1.14;text-wrap:balance}h1{font-size:clamp(2.2rem,6vw,4rem);margin:.7em 0 .15em}main{max-width:51rem;margin:auto;padding:0 1.5rem 4rem}article{padding:2.5rem 0;border-bottom:1px solid #c8c3b6;scroll-margin-top:1rem}.school{display:flex;gap:1rem;align-items:center;color:#35565e;font-weight:650}.school img{width:4rem;height:4rem;object-fit:contain;background:white;border-radius:.4rem}h2{font-size:clamp(1.8rem,4vw,2.8rem);margin:.65em 0}h3{font-size:1.4rem;margin-top:1.5em}a{color:#164d59;text-underline-offset:.2em}nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding:1rem 0;border-bottom:1px solid #c8c3b6}a:focus-visible{outline:3px solid #d59817;outline-offset:3px}
 /* A story link opens that article; #top restores the full news list. */
 main:has(> article:target) > article:not(:target){display:none}
-.news-photos figure{margin:1.4rem 0}.news-photos img{display:block;max-width:100%;height:auto;border-radius:.5rem}.news-photos figcaption{font-size:.92rem;margin-top:.4rem}</style></head><body>
+.news-photos{
+  --photo-height:min(14rem,30vh);
+  min-height:calc(var(--photo-height) + 2rem);
+  margin:1rem 0;
+}
+.news-photos figure{margin:0}
+.news-photos figure + figure{margin-top:1rem}
+.news-photos img{display:block;width:auto;max-width:100%;height:var(--photo-height);object-fit:contain;object-position:left center;border-radius:.4rem}
+.news-photos figcaption{font-size:.92rem;margin-top:.35rem}</style></head><body>
 <header id="top"><a href="index.html">← LVUSD Visual &amp; Performing Arts</a><h1>Arts News &amp; Highlights</h1></header>
 <main><p><a href="submit-arts-news.html">Submit an arts story</a></p>
 <nav aria-label="Jump to a story"></nav>
