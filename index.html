@@ -539,7 +539,7 @@ layout: null
                 <a href="https://www.lvusdbusiness.org/paec?view=maintenance" class="pc-tool" target="_blank" rel="noopener noreferrer"><span><strong>Request PAEC maintenance</strong><small>Agoura and Calabasas performing arts centers</small></span><span aria-hidden="true">↗</span></a>
               </li>
               <li>
-                <a href="https://paec-workspace-demo.cbloom438125.chatgpt.site/" class="pc-tool" target="_blank" rel="noopener noreferrer"><span><strong>Open PAEC Workspace</strong><small>Events, crews and staffing · Authorized staff sign-in required</small></span><span aria-hidden="true">↗</span></a>
+                <a href="https://paec-workspace-demo.cbloom438125.chatgpt.site/" class="pc-tool" target="_blank" rel="noopener noreferrer"><span><strong>Open PAEC Workspace</strong><small>Events and crews · Authorized staff sign-in required</small></span><span aria-hidden="true">↗</span></a>
               </li>
             </ul>
           </section>
@@ -551,7 +551,7 @@ layout: null
                 <a class="pc-staff-alt" href="https://script.google.com/a/macros/lvusd.org/s/AKfycbz5U56DaHgResllS3XrCbY_AQxe9RL7YKlM6VBKfE6TDyNtQOwvq7NBTPK9_dSK54TX/exec">Coordinator review</a>
               </li>
               <li>
-                <a href="https://script.google.com/a/macros/lvusd.org/s/AKfycbx8gru5-IYWEbeqjZ6mUCkMIRZhXJBhfu4okk1aNFl5zUUR4tdiOmKe2C6zeGRDtajkIQ/exec" class="pc-tool" target="_blank" rel="noopener noreferrer"><span><strong>Manage the art gallery</strong><small>Submit, review and publish artwork · Pilot staff only · LVUSD Google sign-in</small></span><span aria-hidden="true">↗</span></a>
+                <a href="https://script.google.com/a/macros/lvusd.org/s/AKfycbx8gru5-IYWEbeqjZ6mUCkMIRZhXJBhfu4okk1aNFl5zUUR4tdiOmKe2C6zeGRDtajkIQ/exec" class="pc-tool" target="_blank" rel="noopener noreferrer"><span><strong>Manage the art gallery</strong><small>Student artwork · Pilot staff only · LVUSD Google sign-in</small></span><span aria-hidden="true">↗</span></a>
                 <button data-go="visual" class="pc-staff-alt" type="button">Public gallery</button>
               </li>
             </ul>
@@ -559,6 +559,10 @@ layout: null
         </div>
       </div>
     </section>
+    <div class="pc-staff-venues">
+      <div><img src="assets/paec/agoura-paec-exterior.jpg" alt="" loading="lazy"><button type="button" data-go="agoura">Agoura PAEC <span aria-hidden="true">→</span></button></div>
+      <div><img src="assets/paec/calabasas-paec-exterior.jpg" alt="" loading="lazy"><button type="button" data-go="calabasas">Calabasas PAEC <span aria-hidden="true">→</span></button></div>
+    </div>
   </div>
 
   <div class="pc-pg pc-disc" data-page="stagecraft">
@@ -1132,21 +1136,37 @@ layout: null
 
 /* Staff Resources: compact, extensible application directory. */
 #paecs-app .pc-staff-quicklink{width:100% !important;text-align:left !important;cursor:pointer !important}
-#paecs-app .pc-staff-content{background:#f1e8d4!important;color:#23313a!important;min-height:0!important;padding:clamp(1.25rem,3vw,2rem) 0 2rem!important}
+#paecs-app .pc-staff-content{background:#f1e8d4!important;color:#23313a!important;min-height:0!important;padding:clamp(1.5rem,5vh,3.5rem) 0 clamp(1.75rem,6vh,4rem)!important}
 #paecs-app .pc-staff-content h1{font:600 clamp(2rem,3.2vw,2.65rem)/1.1 'Fraunces',Georgia,serif!important;color:#23313a!important;margin:0 0 1.1rem!important}
 #paecs-app .pc-staff-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;align-items:start}
 #paecs-app .pc-staff-directory section{padding:0!important;min-height:0!important;background:#fffdf8;border:1px solid #d8cbb8;border-radius:10px;overflow:hidden}
-#paecs-app .pc-staff-directory h2{background:#104e59;color:white!important;font-family:inherit!important;font-weight:700;line-height:1.4; font-size:.78rem!important;letter-spacing:.12em;text-transform:uppercase;margin:0!important;padding:.72rem 1.1rem!important}
+#paecs-app .pc-staff-directory h2{background:#104e59;color:white!important;font-family:inherit!important;font-weight:700;line-height:1.4; font-size:.78rem!important;letter-spacing:.12em;text-transform:uppercase;margin:0!important;padding:.55rem 1rem!important}
 #paecs-app .pc-staff-directory ul,#paecs-app .pc-staff-directory li{margin:0;padding:0;list-style:none}
 #paecs-app .pc-staff-directory li+li{border-top:1px solid #dfd7c6}
-#paecs-app .pc-staff-directory .pc-tool{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.92rem 1.1rem;color:#20343e;text-decoration:none!important}
-#paecs-app .pc-staff-directory strong{display:block;font:600 1.22rem/1.24 'Fraunces',Georgia,serif}
+#paecs-app .pc-staff-directory .pc-tool{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.68rem 1rem;color:#20343e;text-decoration:none!important}
+#paecs-app .pc-staff-directory strong{display:block;font:600 1.08rem/1.24 'Fraunces',Georgia,serif}
 #paecs-app .pc-staff-directory small{display:block;font-size:.87rem;line-height:1.4;color:#485d65;margin-top:.2rem}
 #paecs-app .pc-tool span[aria-hidden]{font-size:1.35rem;color:#0e596e}
 #paecs-app .pc-staff-directory .pc-staff-alt{display:inline-block;background:none;border:0;cursor:pointer;margin:-.5rem 0 .45rem .7rem;padding:.35rem .4rem;font:inherit;font-size:.85rem;font-weight:700;color:#0e596e!important;text-decoration:underline!important;text-underline-offset:3px}
 #paecs-app .pc-staff-directory :is(a,button):hover{background:#f6f1e6}
 #paecs-app .pc-staff-directory :is(a,button):focus-visible{outline:3px solid #167ca1;outline-offset:-3px}
 @media(max-width:760px){#paecs-app .pc-staff-directory{grid-template-columns:minmax(0,1fr);gap:.9rem}#paecs-app .pc-staff-directory .pc-tool{padding:.75rem 1rem}}
+#paecs-app .pc-staff-page.pc-on{display:flex!important;flex-direction:column;min-height:100vh;min-height:100svh;background:#f1e8d4}
+#paecs-app .pc-staff-content .pc-wrap{max-width:1100px!important}
+#paecs-app .pc-staff-directory{align-items:stretch}
+#paecs-app .pc-staff-directory section{display:flex;flex-direction:column}
+#paecs-app .pc-staff-directory ul{display:flex;flex-direction:column;flex:1}
+#paecs-app .pc-staff-directory li{flex:1;display:flex;flex-direction:column;justify-content:center}
+#paecs-app .pc-staff-directory .pc-staff-alt{align-self:flex-start;margin:-.36rem 0 .25rem .58rem!important;padding:.32rem .42rem;font-size:.8rem}
+#paecs-app .pc-staff-venues{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#092530;border-top:3px solid #daaa45;flex:1;min-height:clamp(180px,24vw,350px)}
+#paecs-app .pc-staff-venues>div{position:relative;display:flex;align-items:flex-end;isolation:isolate}
+#paecs-app .pc-staff-venues img,#paecs-app .pc-staff-venues>div:after{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;z-index:-2}
+#paecs-app .pc-staff-venues>div:after{content:"";z-index:-1;background:linear-gradient(transparent 35%,rgba(5,27,36,.94))}
+#paecs-app .pc-staff-venues button{color:white!important;font-size:1rem;font-weight:650;min-height:44px;padding:.6rem 0;margin:0 0 1rem 5%!important}
+#paecs-app .pc-staff-venues button span{color:#ffcf66;margin-left:.35rem}
+#paecs-app .pc-staff-venues button:hover{text-decoration:underline;text-underline-offset:4px}
+#paecs-app .pc-staff-venues button:focus-visible{outline:2px solid #ffcf66}
+@media(max-width:760px){#paecs-app .pc-staff-venues{min-height:155px}#paecs-app .pc-staff-venues button{font-size:.85rem;margin:0 0 .25rem 6%!important}#paecs-app .pc-staff-directory .pc-staff-alt{min-height:38px}}
 #paecs-app .pc-gallery-stafflink{border:0 !important;color:#0d6178 !important;background:transparent !important;text-decoration:underline !important;text-underline-offset:3px !important;cursor:pointer !important;font:inherit !important}
 #paecs-app .pc-gallery-primary:focus-visible{outline:3px solid #167ca1 !important;outline-offset:3px !important}
 
