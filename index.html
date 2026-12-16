@@ -1904,8 +1904,6 @@ plan: {
   var EVENTS = [];
   var L = SETTINGS.labels;
 
-  var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
   function each(list, fn){ Array.prototype.forEach.call(list, fn); }
   function get(path){
@@ -1923,20 +1921,43 @@ plan: {
   function dt(v){ return new Date(v); }
   function endOf(e){ return dt(e.end || e.start); }
   function isPast(e){ return endOf(e) < new Date(); }
-  function dayKey(v){ return String(v).slice(0,10); }
-
+  function eventFormatter(zone){
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: zone, weekday: "short", month: "short", day: "numeric",
+      year: "numeric", hour: "numeric", minute: "2-digit", hour12: true
+    });
+  }
+  var pacific = eventFormatter("America/Los_Angeles");
+  var wallClock = eventFormatter("UTC");
+  function eventParts(value){
+    // District dates and times without offsets are already local to the venue.
+    var iso = String(value).trim().replace(/^(\d{4}-\d\d-\d\d) /, "$1T");
+    var timed = /T\d\d:\d\d/i.test(iso);
+    var zoned = timed && /(Z|[+-]\d\d:?\d\d)$/i.test(iso);
+    var date = dt(timed && !zoned ? iso + "Z" : iso);
+    if(isNaN(date.getTime())) return null;
+    var parts = {};
+    (zoned ? pacific : wallClock).formatToParts(date).forEach(function(p){
+      parts[p.type] = p.value;
+    });
+    parts.time = timed ? parts.hour + ":" + parts.minute + " " + parts.dayPeriod : "";
+    return parts;
+  }
   function dateLine(e){
-    var s = dt(e.start);
-    if(e.end && dayKey(e.end) !== dayKey(e.start)){
-      var en = dt(e.end);
-      return MON[s.getMonth()] + " " + s.getDate() + "\u2013" + en.getDate();
+    var s = eventParts(e.start), en = e.end && eventParts(e.end);
+    if(!s) return "";
+    if(en && (en.day !== s.day || en.month !== s.month || en.year !== s.year)){
+      return s.month + " " + s.day + "\u2013" + (en.month === s.month ? "" : en.month + " ") + en.day;
     }
-    return DOW[s.getDay()] + " \u00b7 " + MON[s.getMonth()] + " " + s.getDate();
+    return s.weekday + " \u00b7 " + s.month + " " + s.day;
   }
   function timeLine(e){
-    var d = dt(e.start), h = d.getHours(), m = d.getMinutes();
-    var ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
-    return h + ":" + (m < 10 ? "0" + m : m) + " " + ap;
+    var s = eventParts(e.start);
+    return s ? s.time : "";
+  }
+  function listingWhen(e){
+    var time = timeLine(e);
+    return dateLine(e) + (time ? " \u00b7 " + time.replace(" ", "\u00a0") : "");
   }
   function stageName(c, ev){
     if((c === "OTHER") && ev && ev.venue) return ev.venue;
@@ -2015,7 +2036,7 @@ plan: {
     var open  = e.url ? '<a class="pc-ev" href="' + esc(e.url) + '" target="_blank" rel="noopener">' : '<div class="pc-ev">';
     var close = e.url ? "</a>" : "</div>";
     return open + artFor(e, past) +
-      '<div class="pc-body"><div class="pc-when">' + dateLine(e) + '</div>' +
+      '<div class="pc-body"><div class="pc-when">' + listingWhen(e) + '</div>' +
       '<h3>' + esc(e.title) + '</h3>' +
       '<div class="pc-evwhere">' + esc(stageName(e.center, e)) + '</div>' +
       '<div class="pc-evfoot">' + foot + '</div></div>' + close;
@@ -2059,7 +2080,7 @@ plan: {
   }
 
   function fullCard(e){
-    var hasTime = String(e.start).indexOf("T") > -1;
+    var hasTime = !!timeLine(e);
     var link = e.url ? '<a class="pc-book" href="' + esc(e.url) + '" target="_blank" rel="noopener">' + L.reserve + '</a>' : "";
     return '<div class="pc-play"><span class="pc-tag">' + L.nextUp + '</span>' +
       '<h3>' + esc(e.title) + '</h3>' +
@@ -2077,7 +2098,7 @@ plan: {
     return open +
       '<span class="pc-pill pc-static ' + pillClass(e.center) + '">' + esc(pillText(e.center)) + '</span>' +
       '<h4>' + esc(e.title) + '</h4>' +
-      '<span class="pc-meta">' + dateLine(e) + " \u00b7 " + stageName(e.center, e) + '</span>' +
+      '<span class="pc-meta">' + listingWhen(e) + " \u00b7 " + stageName(e.center, e) + '</span>' +
       '<span class="pc-foot"><span>' + esc(e.price) + '</span><em>' + L.reserveShort + '</em></span>' + close;
   }
 
@@ -2087,7 +2108,7 @@ plan: {
     return open +
       '<span class="pc-minipill ' + pillClass(e.center) + '">' + esc(pillText(e.center)) + '</span>' +
       '<span class="pc-minimain"><span class="pc-minititle">' + esc(e.title) + '</span>' +
-      '<span class="pc-minimeta">' + dateLine(e) + " \u00b7 " + stageName(e.center, e) + '</span></span>' +
+      '<span class="pc-minimeta">' + listingWhen(e) + " \u00b7 " + stageName(e.center, e) + '</span></span>' +
       (e.url ? '<span class="pc-miniticket">' + L.reserveShort + '</span>' : '') + close;
   }
   function renderFeatured(){
